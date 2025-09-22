@@ -1,0 +1,15 @@
+FROM node:20 AS build
+WORKDIR /app
+COPY quiz-builder-frontend/quiz-builder-frontend/frontend .
+RUN npm install && npm run build
+
+FROM tomcat:9-jdk17
+RUN rm -rf /usr/local/tomcat/webapps/*
+COPY --from=build /app/dist /usr/local/tomcat/webapps/ROOT
+EXPOSE 8080
+CMD ["catalina.sh", "run"]
+
+    EXPOSE 8082
+    CMD ["catalina.sh", "run"]
+
+docker-compose up --build
